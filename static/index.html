@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>hAI.MailClient</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><b>✉ WebMail</b><input id="q" placeholder='Suche: from:anna is:unread "Text"  ( / )' title="Operatoren: from: to: subject: body: is:unread|read|starred has:attachment before:JJJJ-MM-TT after:JJJJ-MM-TT, -Wort = ausschließen, &quot;Phrase&quot;"><label><input type="checkbox" id="qall"> überall</label><button data-act="settings">⚙ Einstellungen</button><button data-act="admin">🛠 Verwaltung</button></header>
+<div class="tb"><button class="pri" data-act="compose">✎ Neu</button><button data-act="sync">⟳ Abrufen</button><button class="back" data-act="back">←</button>
+<button data-act="reply">↩ Antworten</button><button data-act="fwd">↪ Weiter</button><button data-act="edit">✏ Entwurf</button><button data-act="trash">🗑 Löschen</button>
+<button data-act="star">★</button><button data-act="unread">● Ungelesen</button><span style="flex:1"></span>
+<button data-act="selall">☑ Alle</button><button data-act="bulk-read">Gelesen</button><button data-act="bulk-trash">Auswahl löschen</button></div>
+<main id="mn"><nav id="nav"></nav><section id="list"></section><section id="read"></section></main>
+
+<div class="ov" id="dc"><div class="dlg"><b>Neue Nachricht</b><select id="cf"></select><input id="to" placeholder="An"><input id="su" placeholder="Betreff"><textarea id="bo"></textarea>
+<div><button class="pri" data-act="send">Senden</button> <button data-act="draft">Entwurf speichern</button> <button data-act="close">Verwerfen</button></div></div></div>
+
+<div class="ov" id="ds"><div class="dlg"><b>Einstellungen</b>
+Theme <select id="st"><option value="outlook">Outlook (hell)</option><option value="thunderbird">Thunderbird</option><option value="dark">Dunkel</option><option value="contrast">Hoher Kontrast</option></select>
+Dichte <select id="sd"><option value="comfortable">Komfortabel</option><option value="compact">Kompakt</option></select>
+Signatur <textarea id="ss" style="height:80px"></textarea>
+<div><button class="pri" data-act="save-settings">Speichern</button> <button data-act="close">Schließen</button> <button data-act="logout">Abmelden</button></div>
+<small>Tasten: j/k Navigation · c Neu · r Antworten · f Weiterleiten · s Stern · u Ungelesen · # Löschen · / Suche</small></div></div>
+
+<div class="ov" id="da"><div class="dlg"><b>Verwaltung</b><div id="ab"></div>
+<b>Konto hinzufügen</b><input id="an" placeholder="Name"><input id="ae" placeholder="E-Mail"><input id="ai" placeholder="IMAP-Host"><input id="as" placeholder="SMTP-Host">
+<div><button class="pri" data-act="add-acc">Hinzufügen</button> <button data-act="reset">Demo-Daten zurücksetzen</button> <button data-act="close">Schließen</button></div></div></div>
+<script src="/app.js"></script></body></html>

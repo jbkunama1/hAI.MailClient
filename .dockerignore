@@ -1,0 +1,5 @@
+node_modules
+.git
+static/app.js
+db.json
+mail-state.json

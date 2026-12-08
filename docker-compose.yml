@@ -1,0 +1,17 @@
+services:
+  webmail:
+    build: .
+    image: ghcr.io/jbkunama1/hai.mailclient:latest
+    container_name: hai-mailclient
+    restart: unless-stopped
+    ports:
+      - "8087:8080"
+    environment:
+      TOKEN: "bitte-aendern"
+      ADMIN_TOKEN: "bitte-auch-aendern"
+      SECRET_KEY: "langer-zufaelliger-string"
+      SYNC_INTERVAL: "5m"
+    volumes:
+      - webmail-data:/data
+volumes:
+  webmail-data:
