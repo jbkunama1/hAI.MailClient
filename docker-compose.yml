@@ -1,6 +1,5 @@
 services:
   webmail:
-    build: .
     image: ghcr.io/jbkunama1/hai.mailclient:latest
     container_name: hai-mailclient
     restart: unless-stopped
