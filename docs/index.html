@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>hAI.MailClient – Self-hosted Webmail in Go + TypeScript</title>
+<meta name="description" content="Self-hosted Webmail: Thunderbird-Logik im Outlook-Look. Ein Go-Binary, ein Docker-Container, deine Daten.">
+<meta property="og:title" content="hAI.MailClient">
+<meta property="og:description" content="Self-hosted Webmail in Go + TypeScript – IMAP/SMTP, Suche, Themes, Admin.">
+<style>
+:root{--bg:#f6f8fc;--card:#fff;--tx:#1b2433;--mut:#5b6678;--line:#e3e8f0;--pri:#0f6cbd;--a:#7c3aed;--b:#06b6d4;--c:#f59e0b}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1420;--card:#161e2e;--tx:#e8edf6;--mut:#93a0b6;--line:#26324a}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+a{color:var(--pri);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:5;backdrop-filter:blur(10px);background:color-mix(in srgb,var(--bg) 80%,transparent);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;height:56px}nav b{font-size:18px}nav .sp{flex:1}
+nav a.btn{padding:6px 14px;border-radius:8px;background:var(--pri);color:#fff}
+.hero{padding:72px 0 48px;text-align:center;background:radial-gradient(900px 400px at 50% -10%,#7c3aed33,transparent),radial-gradient(700px 300px at 85% 10%,#06b6d433,transparent)}
+.hero h1{font-size:clamp(36px,7vw,64px);margin:0;line-height:1.1;background:linear-gradient(90deg,var(--pri),var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:20px;color:var(--mut);max-width:680px;margin:16px auto}
+.badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:20px 0}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.cta a{padding:12px 22px;border-radius:12px;font-weight:600}
+.cta .p{background:linear-gradient(90deg,var(--pri),var(--a));color:#fff}
+.cta .s{background:var(--card);border:1px solid var(--line);color:var(--tx)}
+section{padding:48px 0}h2{font-size:30px;margin:0 0 8px}h2+p{color:var(--mut);margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;transition:.2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 30px #0001}
+.card .e{font-size:30px}.card h3{margin:6px 0 4px;font-size:18px}.card p{margin:0;color:var(--mut);font-size:15px}
+.card:nth-child(4n+1){border-top:4px solid var(--pri)}.card:nth-child(4n+2){border-top:4px solid var(--a)}
+.card:nth-child(4n+3){border-top:4px solid var(--b)}.card:nth-child(4n){border-top:4px solid var(--c)}
+.mock{border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 50px #0002;background:#fff;color:#242424;font-size:13px}
+.mock .h{background:#0f6cbd;color:#fff;padding:8px 12px;display:flex;gap:12px;align-items:center}
+.mock .h i{flex:1;background:#fff;color:#777;border-radius:4px;padding:3px 8px;font-style:normal}
+.mock .tb{padding:6px 10px;border-bottom:1px solid #e0e0e0;display:flex;gap:14px;color:#333}
+.mock .m{display:grid;grid-template-columns:140px 1fr 1.3fr}
+.mock .m>div{padding:10px;min-height:180px}.mock .n{background:#faf9f8;border-right:1px solid #e0e0e0}
+.mock .n p{margin:2px 0;padding:5px 8px;border-radius:4px}.mock .n p.a{background:#cfe4fa;font-weight:600}
+.mock .l{border-right:1px solid #e0e0e0}.mock .l p{margin:0;padding:7px 8px;border-bottom:1px solid #eee}
+.mock .l p.u{border-left:3px solid #0f6cbd;font-weight:700}.mock .l small{display:block;color:#777;font-weight:400}
+.mock mark{background:#ffe38a}
+@media(max-width:700px){.mock .m{grid-template-columns:1fr}.mock .n{display:none}}
+pre{background:#0b1220;color:#d6e2ff;border-radius:14px;padding:18px;overflow:auto;font-size:14px;position:relative}
+pre .c{color:#7c8db5}
+button.copy{position:absolute;right:10px;top:10px;border:0;border-radius:8px;padding:4px 10px;background:#ffffff22;color:#fff;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line)}th{background:color-mix(in srgb,var(--pri) 10%,var(--card))}
+code{background:color-mix(in srgb,var(--a) 14%,transparent);padding:2px 6px;border-radius:6px;font-size:.92em}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+.flow span{padding:12px 16px;border-radius:12px;color:#fff;font-weight:600}.flow b{font-size:22px;color:var(--mut)}
+footer{padding:36px 0;text-align:center;color:var(--mut);border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b>✉️ hAI.MailClient</b><span class="sp"></span><a href="#features">Features</a><a href="#start">Start</a><a href="#search">Suche</a><a class="btn" href="https://github.com/jbkunama1/hAI.MailClient">GitHub</a></div></nav>
+
+<header class="hero"><div class="wrap">
+<h1>Webmail, die dir gehört.</h1>
+<p>🌈 Thunderbird-Logik im Outlook-Look. <b>Ein Go-Binary</b>, <b>ein Docker-Container</b>, <b>deine Daten</b>.</p>
+<div class="badges">
+<img alt="License" src="https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge&logo=opensourceinitiative&logoColor=white">
+<img alt="Go" src="https://img.shields.io/badge/Go-1.23-00ADD8?style=for-the-badge&logo=go&logoColor=white">
+<img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white">
+<img alt="Docker" src="https://img.shields.io/badge/Docker-ready-2496ED?style=for-the-badge&logo=docker&logoColor=white">
+<img alt="Build" src="https://img.shields.io/github/actions/workflow/status/jbkunama1/hAI.MailClient/docker.yml?style=for-the-badge&logo=githubactions&logoColor=white&label=build">
+<img alt="Stars" src="https://img.shields.io/github/stars/jbkunama1/hAI.MailClient?style=for-the-badge&logo=github&color=FFB000">
+</div>
+<div class="cta"><a class="p" href="#start">🚀 Jetzt starten</a><a class="s" href="https://github.com/jbkunama1/hAI.MailClient">⭐ Auf GitHub ansehen</a></div>
+</div></header>
+
+<section><div class="wrap">
+<div class="mock" aria-label="Vorschau der Oberfläche">
+<div class="h"><b>✉ WebMail</b><i>🔎 from:etsy is:unread</i><span>⚙ 🛠</span></div>
+<div class="tb"><span>✎ Neu</span><span>⟳ Abrufen</span><span>↩ Antworten</span><span>↪ Weiter</span><span>🗑 Löschen</span><span>★</span></div>
+<div class="m">
+<div class="n"><p class="a">📥 Posteingang <small>3</small></p><p>📝 Entwürfe</p><p>📤 Gesendet</p><p>★ Markiert</p><p>🗑 Papierkorb</p></div>
+<div class="l"><p class="u">★ 📎 Neue Bestellung #4711<small><mark>Etsy</mark> · 07.12.</small></p><p class="u">Stack 'shop-bot' neu gestartet<small>Portainer · 07.12.</small></p><p>Konferenz am Donnerstag<small>Schulleitung · 06.12.</small></p></div>
+<div><h3 style="margin:0 0 6px">Neue Bestellung #4711</h3><small>Etsy &lt;transaction@etsy.com&gt; · 07.12.2026</small><p>1x 3D-Druck Halterung. Versand bis Freitag.</p><p>📎 rechnung-4711.pdf</p></div>
+</div></div>
+</div></section>
+
+<section id="features"><div class="wrap">
+<h2>✨ Features</h2><p>Alles, was ein Mailclient im Alltag braucht – ohne Ballast.</p>
+<div class="grid">
+<div class="card"><div class="e">📁</div><h3>Ordner</h3><p>Posteingang, Entwürfe, Gesendet, Markiert, Papierkorb mit Ungelesen-Zähler.</p></div>
+<div class="card"><div class="e">🔎</div><h3>Suche mit Operatoren</h3><p><code>from:</code>, <code>is:unread</code>, <code>has:attachment</code>, Zeiträume – mit Treffer-Markierung.</p></div>
+<div class="card"><div class="e">📬</div><h3>IMAP &amp; SMTP</h3><p>TLS/STARTTLS, Auto-Sync alle 5 Minuten, Versand über 587 oder 465.</p></div>
+<div class="card"><div class="e">✍️</div><h3>Verfassen</h3><p>Antworten mit Zitat, Weiterleiten, Entwürfe speichern, Signatur.</p></div>
+<div class="card"><div class="e">👥</div><h3>Mehrere Konten</h3><p>Umschalter und Absenderwahl – privat, Shop, Schule.</p></div>
+<div class="card"><div class="e">🎨</div><h3>Themes</h3><p>Outlook, Thunderbird, Dunkel und Hoher Kontrast; kompakt oder komfortabel.</p></div>
+<div class="card"><div class="e">⌨️</div><h3>Tastenkürzel</h3><p><code>j</code> <code>k</code> <code>c</code> <code>r</code> <code>f</code> <code>s</code> <code>u</code> <code>#</code> <code>/</code></p></div>
+<div class="card"><div class="e">🛠️</div><h3>Verwaltung</h3><p>Konten, Zugangsdaten (AES-GCM), Statistik und Demo-Reset im Admin-Panel.</p></div>
+</div></div></section>
+
+<section><div class="wrap">
+<h2>🏗️ Architektur</h2><p>Klein, schnell, einfach zu betreiben.</p>
+<div class="flow">
+<span style="background:#3178C6">🌐 Browser (TypeScript)</span><b>→</b>
+<span style="background:#00ADD8">🐹 Go Server</span><b>→</b>
+<span style="background:#8A2BE2">🔐 db.json + mail-state.json</span><b>⇄</b>
+<span style="background:#2ea44f">📥 IMAP</span>
+<span style="background:#e36209">📤 SMTP</span>
+</div></div></section>
+
+<section id="start"><div class="wrap">
+<h2>🐳 Schnellstart</h2><p>Per Docker Compose oder direkt als Image aus der GitHub Container Registry.</p>
+<pre><button class="copy" onclick="cp(this)">Kopieren</button><span class="c"># Aus dem Quellcode bauen</span>
+git clone https://github.com/jbkunama1/hAI.MailClient.git
+cd hAI.MailClient
+docker compose up -d --build   <span class="c"># → http://localhost:8021</span>
+
+<span class="c"># Oder fertiges Image</span>
+docker run -d --name mailclient -p 8021:8080 \
+  -e TOKEN=mein-token -e ADMIN_TOKEN=mein-admin-token \
+  -e SECRET_KEY=langer-zufaelliger-string \
+  -v mailclient-data:/data \
+  ghcr.io/jbkunama1/hai.mailclient:latest</pre>
+<p>⚠️ Setze <code>TOKEN</code>, <code>ADMIN_TOKEN</code> und <code>SECRET_KEY</code> auf eigene Werte und betreibe den Dienst hinter HTTPS.</p>
+</div></section>
+
+<section id="search"><div class="wrap">
+<h2>🔎 Suchoperatoren</h2><p>Kombinierbar mit UND-Verknüpfung; <code>überall</code> durchsucht alle Konten.</p>
+<table>
+<tr><th>Eingabe</th><th>Wirkung</th></tr>
+<tr><td><code>"3D-Druck Halterung"</code></td><td>exakte Phrase</td></tr>
+<tr><td><code>-Newsletter</code></td><td>Begriff ausschließen</td></tr>
+<tr><td><code>from:etsy</code> · <code>to:team</code></td><td>Absender / Empfänger</td></tr>
+<tr><td><code>subject:</code> · <code>body:</code></td><td>Betreff / Text</td></tr>
+<tr><td><code>is:unread</code> · <code>is:starred</code></td><td>Status</td></tr>
+<tr><td><code>has:attachment</code></td><td>nur mit Anhang</td></tr>
+<tr><td><code>after:2026-12-01</code> · <code>before:2026-12-08</code></td><td>Zeitraum</td></tr>
+</table></div></section>
+
+<footer><div class="wrap">Gebaut mit ❤️ in Baden-Württemberg · <a href="https://github.com/jbkunama1/hAI.MailClient/blob/main/LICENSE">MIT-Lizenz</a> · <a href="https://github.com/jbkunama1/hAI.MailClient">Quellcode</a><br>© 2026 Daniel Lienhard</div></footer>
+
+<script>
+function cp(b){navigator.clipboard.writeText(b.parentElement.innerText.replace('Kopieren','').trim());b.textContent='✓ Kopiert';setTimeout(()=>b.textContent='Kopieren',1500)}
+</script>
+</body>
+</html>
