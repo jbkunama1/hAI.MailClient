@@ -3,3 +3,4 @@ static/app.js
 db.json
 mail-state.json
 *.log
+.env
