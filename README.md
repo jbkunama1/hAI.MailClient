@@ -68,7 +68,7 @@ flowchart LR
 │ 📤 Sent   │ ☐ Schule    06.12.  │ 1x 3D-Druck Halterung …    │
 │ ★ Starred │                     │ 📎 rechnung-4711.pdf       │
 │ 🗑 Trash  │                     │                            │
-└───────────┴─────────────────────┴────────────────────────────┘
+└───────────┴─────────────────┴────────────────────────────┘
 ```
 
 ---
@@ -79,13 +79,13 @@ flowchart LR
 git clone https://github.com/jbkunama1/hAI.MailClient.git
 cd hAI.MailClient
 docker compose up -d --build
-# 👉 http://localhost:8087
+# 👉 http://localhost:8021
 ```
 
 Oder direkt das fertige Image aus der GitHub Container Registry:
 
 ```bash
-docker run -d --name mailclient -p 8087:8080 \
+docker run -d --name mailclient -p 8021:8080 \
   -e TOKEN=mein-token -e ADMIN_TOKEN=mein-admin-token -e SECRET_KEY=langer-zufaelliger-string \
   -v mailclient-data:/data \
   ghcr.io/jbkunama1/hai.mailclient:latest
