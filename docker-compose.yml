@@ -11,7 +11,17 @@ services:
       ADMIN_TOKEN: ${ADMIN_TOKEN:-bitte-auch-aendern}
       SECRET_KEY: ${SECRET_KEY:-langer-zufaelliger-string}
       SYNC_INTERVAL: ${SYNC_INTERVAL:-5m}
+      APP_USER: ${APP_USER:-admin}
+      APP_PASSWORD: ${APP_PASSWORD:-}
     volumes:
       - webmail-data:/data
+    networks:
+      - highfish
+
+networks:
+  highfish:
+    external: true
+    name: highfishNetwork
+
 volumes:
   webmail-data:

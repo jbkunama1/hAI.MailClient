@@ -8,6 +8,8 @@ interface Stats {
   version: string; total: number;
   accounts: { id: string; email: string; messages: number; unread: number }[];
 }
+interface UserRow { name: string; role: string }
+interface Me { name: string; role: string }
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string): T => document.querySelector(s) as T;
 const ESC: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
@@ -21,9 +23,9 @@ const FOLDERS: [string, string][] = [
   ["starred", "★ Markiert"], ["trash", "🗑 Papierkorb"],
 ];
 
-let token = localStorage.getItem("tok") || prompt("Zugangstoken:") || "";
-localStorage.setItem("tok", token);
+const token = "";
 
+let me: Me = { name: "", role: "user" };
 let accs: Account[] = [];
 let acc = "";
 let folder = "inbox";
@@ -35,15 +37,16 @@ let S: Settings = { theme: "outlook", density: "comfortable", signature: "" };
 const chk = new Set<number>();
 
 async function api<T>(path: string, method = "GET", body?: unknown, tok: string = token): Promise<T | null> {
+  const headers: Record<string, string> = { "content-type": "application/json" };
+  if (tok) headers["x-token"] = tok;
   const r = await fetch("/api" + path, {
     method,
-    headers: { "x-token": tok, "content-type": "application/json" },
+    headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (r.status === 401) {
-    alert("Token ungültig");
-    if (tok === token) { localStorage.removeItem("tok"); location.reload(); }
-    else localStorage.removeItem("adm");
+    if (tok === token) { location.href = "/login.html"; }
+    else { alert("Token ungültig"); localStorage.removeItem("adm"); }
     return null;
   }
   if (!r.ok) { alert("Fehler " + r.status + ": " + (await r.text())); return null; }
@@ -52,6 +55,7 @@ async function api<T>(path: string, method = "GET", body?: unknown, tok: string 
 }
 
 async function admApi<T>(path: string, method = "GET", body?: unknown): Promise<T | null> {
+  if (me.role === "admin") return api<T>(path, method, body);
   const t = localStorage.getItem("adm") || prompt("Admin-Token:") || "";
   if (!t) return null;
   const r = await api<T>(path, method, body, t);
@@ -65,6 +69,10 @@ function applyTheme(): void {
 }
 
 async function init(): Promise<void> {
+  const m = await api<Me>("/me");
+  if (!m) return;
+  me = m;
+  $("#me").textContent = "👤 " + me.name + (me.role === "admin" ? " (Admin)" : "");
   const a = await api<Account[]>("/accounts");
   const s = await api<Settings>("/settings");
   if (!a || !s) return;
@@ -184,10 +192,14 @@ async function single(action: string): Promise<void> {
 async function openAdmin(): Promise<void> {
   const st = await admApi<Stats>("/admin/stats");
   if (!st) return;
+  const us = (await admApi<UserRow[]>("/admin/users")) || [];
   $("#ab").innerHTML = `<small>v${esc(st.version)} · ${st.total} Nachrichten</small><table>
     <tr><th>ID</th><th>E-Mail</th><th>Mails</th><th>Ungelesen</th><th></th></tr>
     ${st.accounts.map((a) => `<tr><td>${a.id}</td><td>${esc(a.email)}</td><td>${a.messages}</td><td>${a.unread}</td>
     <td><button data-act="creds" data-id="${a.id}">Zugang</button> <button data-act="del-acc" data-id="${a.id}">Löschen</button></td></tr>`).join("")}</table>`;
+  $("#ub").innerHTML = `<table><tr><th>Benutzer</th><th>Rolle</th><th></th></tr>
+    ${us.map((u) => `<tr><td>${esc(u.name)}</td><td>${esc(u.role)}</td>
+    <td><button data-act="del-user" data-id="${esc(u.name)}">Löschen</button></td></tr>`).join("")}</table>`;
   $("#da").classList.add("on");
 }
 
@@ -216,8 +228,23 @@ async function action(act: string, el: HTMLElement): Promise<void> {
     case "save-settings":
       S = { theme: $<HTMLSelectElement>("#st").value, density: $<HTMLSelectElement>("#sd").value, signature: $<HTMLTextAreaElement>("#ss").value };
       await api("/settings", "PUT", S); applyTheme(); closeAll(); break;
-    case "logout": localStorage.clear(); location.reload(); break;
+    case "logout":
+      await fetch("/api/logout", { method: "POST" });
+      localStorage.clear();
+      location.href = "/login.html";
+      break;
     case "admin": await openAdmin(); break;
+    case "add-user": {
+      const name = $<HTMLInputElement>("#un").value;
+      const password = $<HTMLInputElement>("#up").value;
+      const role = $<HTMLSelectElement>("#ur").value;
+      const r = await admApi("/admin/users", "POST", { name, password, role });
+      if (r) { $<HTMLInputElement>("#un").value = ""; $<HTMLInputElement>("#up").value = ""; await openAdmin(); }
+      break;
+    }
+    case "del-user":
+      if (confirm(`Benutzer "${el.dataset.id}" löschen?`)) { await admApi(`/admin/users/${encodeURIComponent(el.dataset.id || "")}`, "DELETE"); await openAdmin(); }
+      break;
     case "add-acc":
       await admApi("/admin/accounts", "POST", {
         name: $<HTMLInputElement>("#an").value, email: $<HTMLInputElement>("#ae").value,

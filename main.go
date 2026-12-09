@@ -127,25 +127,8 @@ func main() {
 	}
 	st.save()
 
-	user := func(h http.HandlerFunc) http.HandlerFunc {
-		return func(w http.ResponseWriter, r *http.Request) {
-			t := r.Header.Get("x-token")
-			if !eq(t, token) && !eq(t, admin) {
-				http.Error(w, "unauthorized", http.StatusUnauthorized)
-				return
-			}
-			h(w, r)
-		}
-	}
-	adm := func(h http.HandlerFunc) http.HandlerFunc {
-		return func(w http.ResponseWriter, r *http.Request) {
-			if !eq(r.Header.Get("x-token"), admin) {
-				http.Error(w, "unauthorized", http.StatusUnauthorized)
-				return
-			}
-			h(w, r)
-		}
-	}
+	user := authUser(token, admin)
+	adm := authAdmin(token, admin)
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok")) })
@@ -391,7 +374,7 @@ func main() {
 			}
 			rows = append(rows, x)
 		}
-		writeJSON(w, map[string]any{"accounts": rows, "total": len(st.D.Msgs), "version": "0.3.0-go"})
+		writeJSON(w, map[string]any{"accounts": rows, "total": len(st.D.Msgs), "version": "0.4.0-go"})
 	}))
 	mux.HandleFunc("POST /api/admin/reset", adm(func(w http.ResponseWriter, r *http.Request) {
 		st.mu.Lock()
@@ -401,13 +384,14 @@ func main() {
 		w.WriteHeader(http.StatusNoContent)
 	}))
 
+	registerAuth(mux, st, user, adm, admin)
 	registerMail(mux, st, user, adm, env("SECRET_KEY", admin))
 
 	sub, err := fs.Sub(staticFS, "static")
 	if err != nil {
 		log.Fatal(err)
 	}
-	mux.Handle("GET /", http.FileServer(http.FS(sub)))
+	mux.Handle("GET /", pageGuard(http.FileServer(http.FS(sub))))
 
 	addr := env("BIND", ":8080")
 	log.Println("webmail listening on", addr)
